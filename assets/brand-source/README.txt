@@ -1,0 +1,1 @@
+Las dos variantes originales del logotipo fueron copiadas tal como las proporcionó el usuario. logo-axon-header.png es una copia de presentación con recorte de los márgenes blancos exteriores únicamente. No se modificaron colores, formas, tipografía ni composición del logotipo.
