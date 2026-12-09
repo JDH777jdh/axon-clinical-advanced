@@ -23,7 +23,7 @@
 </div>
 </details>
 </div></header><main class="fade-in"><section class="page-hero"><div class="wrap"><div class="breadcrumb"><a href="index.html">Inicio</a> / Contacto</div><span class="eyebrow">Contacto institucional</span><h1>Conversemos sobre cómo conectar capacidades.</h1><p>Este canal está pensado para instituciones de salud, empresas tecnológicas, universidades, investigadores, colaboradores y personas interesadas en AXON Clinical Advanced.</p></div></section>
-<section class="section"><div class="wrap contact-layout"><div class="contact-intro"><span class="eyebrow">Ponte en contacto</span><h2>Cuéntanos qué necesitas explorar con AXON.</h2><p>Selecciona el tipo de consulta y describe brevemente tu propuesta, requerimiento o interés. El equipo podrá revisar el contexto y dar seguimiento cuando el canal de recepción esté habilitado.</p><div class="contact-detail"><b>Consultas institucionales</b><span>Integración, interoperabilidad, alianzas, investigación, docencia, proveedores y colaboración tecnológica.</span></div><div class="contact-detail"><b>Personas y profesionales</b><span>Consultas individuales, propuestas de colaboración y oportunidades de participación.</span></div><div class="notice"><strong>Estado del formulario:</strong> la interfaz está preparada, pero todavía debe conectarse a un servicio de recepción de mensajes (correo corporativo o proveedor de formularios) antes de aceptar envíos reales.</div></div>
+<section class="section"><div class="wrap contact-layout"><div class="contact-intro"><span class="eyebrow">Ponte en contacto</span><h2>Cuéntanos qué necesitas explorar con AXON.</h2><p>Selecciona el tipo de consulta y describe brevemente tu propuesta, requerimiento o interés. El equipo podrá revisar el contexto y dar seguimiento cuando el canal de recepción esté habilitado.</p><div class="contact-detail"><b>Consultas institucionales</b><span>Integración, interoperabilidad, alianzas, investigación, docencia, proveedores y colaboración tecnológica.</span></div><div class="contact-detail"><b>Personas y profesionales</b><span>Consultas individuales, propuestas de colaboración y oportunidades de participación.</span></div><div class="notice"><strong>Canal de contacto:</strong> puedes enviar consultas institucionales y de colaboración mediante este formulario. La recepción está habilitada a través de la plataforma Firebase de AXON.</div></div>
 <form class="contact-form" id="contactForm" novalidate="">
 <div class="form-heading"><span class="code">FORMULARIO DE CONTACTO</span><h2>Enviar una consulta</h2><p>Los campos marcados con * son obligatorios.</p></div>
 <div class="form-grid"><label>Nombre y apellidos *<input autocomplete="name" maxlength="120" name="name" placeholder="Tu nombre completo" required="" type="text"/></label>
@@ -36,7 +36,9 @@
 <label class="form-wide checkline"><input name="privacyAcknowledged" required="" type="checkbox"/><span>Confirmo que los datos entregados se utilizan únicamente para gestionar esta consulta y que no estoy ingresando información clínica o sensible. *</span></label>
 </div>
 <button class="btn btn-primary" type="submit">Enviar consulta ↗</button>
-<p aria-live="polite" class="form-status" id="formStatus" role="status">Formulario en configuración: el envío real se habilitará cuando se conecte el servicio de recepción.</p>
+<p aria-live="polite" class="form-status" id="formStatus" role="status">
+  Completa los campos y acepta la declaración de privacidad para enviar tu consulta.
+</p>
 </form></div></section></main><footer class="footer"><div class="wrap">
 <div class="footer-top">
 <div class="footer-brand"><img alt="AXON Clinical Advanced — Hospital Digital Enterprise" class="footer-brand-img" src="assets/logo-axon-header.png"/></div>
@@ -49,6 +51,7 @@
 
 </div></footer><button aria-label="Volver arriba" class="back-top">↑</button>
 
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
@@ -57,6 +60,13 @@
     ReCaptchaEnterpriseProvider,
     getToken
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBeTn9v8bkZlzI4xv3ofNuXSjF-j7cTVKA",
@@ -68,10 +78,8 @@
     measurementId: "G-1DQWF0KV6H"
   };
 
-  // Inicializar Firebase
   const app = initializeApp(firebaseConfig);
 
-  // Inicializar Firebase App Check con reCAPTCHA Enterprise
   const appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(
       "6LcvDEMuAAAAABEd1ByrnyoPVAlk41plpKz6uKKT"
@@ -79,7 +87,8 @@
     isTokenAutoRefreshEnabled: true
   });
 
-  // Dejar disponibles las instancias para la futura conexión del formulario
+  const db = getFirestore(app);
+
   window.axonFirebaseApp = app;
   window.axonAppCheck = appCheck;
   window.axonGetAppCheckToken = async () => {
@@ -87,9 +96,107 @@
     return result.token;
   };
 
-  console.info("AXON: Firebase y App Check inicializados.");
-</script>
+  console.info("AXON: Firebase, App Check y Firestore inicializados.");
 
-<script src="assets/site.js"></script>
+  // Validación dinámica del campo de organización
+  const form = document.getElementById("contactForm");
+
+  if (form) {
+    const type = document.getElementById("contactType");
+    const orgField = document.getElementById("organizationField");
+    const orgInput = orgField?.querySelector("input");
+    const status = document.getElementById("formStatus");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    const institutional = new Set([
+      "Institución de salud",
+      "Empresa o proveedor tecnológico",
+      "Universidad o centro de investigación",
+      "Organismo público",
+      "Organización / ONG"
+    ]);
+
+    const updateOrganization = () => {
+      const required = institutional.has(type?.value || "");
+
+      if (orgInput) orgInput.required = required;
+      if (orgField) {
+        orgField.classList.toggle("required-field", required);
+      }
+    };
+
+    type?.addEventListener("change", updateOrganization);
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("tipo") === "colaboracion") {
+      const topic = form.querySelector('[name="topic"]');
+      if (topic) {
+        topic.value = "Alianzas y colaboración estratégica";
+      }
+    }
+
+    updateOrganization();
+
+    // Envío real a Firestore
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+
+      if (submitButton) submitButton.disabled = true;
+
+      if (status) {
+        status.textContent = "Enviando tu consulta...";
+        status.classList.remove("success", "warning");
+      }
+
+      try {
+        const data = new FormData(form);
+
+        const contact = {
+          name: String(data.get("name") || "").trim(),
+          email: String(data.get("email") || "").trim(),
+          phone: String(data.get("phone") || "").trim(),
+          contactType: String(data.get("contactType") || ""),
+          organization: String(data.get("organization") || "").trim(),
+          topic: String(data.get("topic") || ""),
+          message: String(data.get("message") || "").trim(),
+          privacyAcknowledged:
+            form.querySelector('[name="privacyAcknowledged"]').checked,
+          createdAt: serverTimestamp()
+        };
+
+        await addDoc(
+          collection(db, "axon_public_contacts"),
+          contact
+        );
+
+        form.reset();
+        updateOrganization();
+
+        if (status) {
+          status.textContent =
+            "Tu consulta fue recibida correctamente. Gracias por contactar a AXON Clinical Advanced.";
+          status.classList.remove("warning");
+          status.classList.add("success");
+        }
+
+      } catch (error) {
+        console.error("AXON: Error al enviar la consulta:", error);
+
+        if (status) {
+          status.textContent =
+            "No fue posible enviar tu consulta en este momento. Tus datos siguen en el formulario. Inténtalo nuevamente más tarde.";
+          status.classList.remove("success");
+          status.classList.add("warning");
+        }
+
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+  }
+</script>
 </body>
 </html>
