@@ -46,4 +46,50 @@
 <a href="ecosistema.html">Ecosistema</a><a href="investigacion.html">Investigación</a><a href="inteligencia.html">Country &amp; World</a><a href="respuesta.html">RADE</a><a href="tecnologia.html">Tecnología</a><a href="flujo-clinico.html">Flujo clínico</a><a href="ia.html">IA</a><a href="empresa.html">Empresa</a><a href="contacto.html">Contacto</a>
 </div>
 <div class="footer-bottom"><span>© 2026 AXON Clinical Advanced. Todos los derechos reservados.</span><span>Concebido en Chile · Visión de conexión global</span></div>
-</div></footer><button aria-label="Volver arriba" class="back-top">↑</button><script src="assets/site.js"></script></body></html>
+
+</div></footer><button aria-label="Volver arriba" class="back-top">↑</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+  import {
+    initializeAppCheck,
+    ReCaptchaEnterpriseProvider,
+    getToken
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBeTn9v8bkZlzI4xv3ofNuXSjF-j7cTVKA",
+    authDomain: "axon-clinical-advanced.firebaseapp.com",
+    projectId: "axon-clinical-advanced",
+    storageBucket: "axon-clinical-advanced.firebasestorage.app",
+    messagingSenderId: "831085116324",
+    appId: "1:831085116324:web:b5a96cc8b1f77b20205f31",
+    measurementId: "G-1DQWF0KV6H"
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+
+  // Inicializar Firebase App Check con reCAPTCHA Enterprise
+  const appCheck = initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(
+      "6LcvDEMuAAAAABEd1ByrnyoPVAlk41plpKz6uKKT"
+    ),
+    isTokenAutoRefreshEnabled: true
+  });
+
+  // Dejar disponibles las instancias para la futura conexión del formulario
+  window.axonFirebaseApp = app;
+  window.axonAppCheck = appCheck;
+  window.axonGetAppCheckToken = async () => {
+    const result = await getToken(appCheck);
+    return result.token;
+  };
+
+  console.info("AXON: Firebase y App Check inicializados.");
+</script>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
