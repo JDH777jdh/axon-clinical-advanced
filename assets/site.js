@@ -186,35 +186,4 @@
       });
     }
   }
-
-  // Static until a secure receiving endpoint is connected.
-  const form = document.getElementById('contactForm');
-  if (form) {
-    const type = document.getElementById('contactType');
-    const orgField = document.getElementById('organizationField');
-    const orgInput = orgField?.querySelector('input');
-    const status = document.getElementById('formStatus');
-    const institutional = new Set(['Institución de salud','Empresa o proveedor tecnológico','Universidad o centro de investigación','Organismo público','Organización / ONG']);
-    const updateOrganization = () => {
-      const required = institutional.has(type?.value || '');
-      if (orgInput) orgInput.required = required;
-      if (orgField) orgField.classList.toggle('required-field', required);
-    };
-    type?.addEventListener('change', updateOrganization);
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('tipo') === 'colaboracion') {
-      const topic = form.querySelector('[name="topic"]');
-      if (topic) topic.value = 'Alianzas y colaboración estratégica';
-    }
-    updateOrganization();
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      if (status) {
-        status.textContent = 'Los campos están completos, pero el mensaje aún no se ha enviado. Falta conectar este formulario a un servicio de recepción seguro de AXON. No cierres esta página como confirmación de envío.';
-        status.classList.remove('success');
-        status.classList.add('warning');
-      }
-    });
-  }
 })();
